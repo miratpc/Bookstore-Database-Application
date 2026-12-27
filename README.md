@@ -1,17 +1,49 @@
 # Bookstore Management System
 
-This is a C# Windows Forms application for managing bookstore data, built with SQL Server. It allows you to insert, view, edit, and delete books, customers, and orders.
+A Windows Forms desktop app for managing a bookstore's data, built with C#, .NET 8 and SQL Server.
 
 ## Features
-- **Insert Default Data**: Pre-fill the database with sample books, customers, and orders.
-- **Manage Books**: View, add, edit, and delete books from the database.
-- **Manage Customers**: View customer information.
-- **Orders**: View and manage orders (future feature).
 
-## Getting Started
-1. Set up a SQL Server instance and update the connection string in `BaseRepository.cs`.
-2. Run the project in Visual Studio to initialize the database and use the application.
+- List, add, edit and delete books
+- List customers
+- Fill the database with sample books, customers and orders in one click
+- The database and its tables are created automatically on first run
 
-## Requirements
-- Visual Studio
-- SQL Server
+Orders and order items exist in the database schema but do not have a screen yet.
+
+## Tech stack
+
+C#, .NET 8, Windows Forms, SQL Server, Dapper, ADO.NET
+
+## Database schema
+
+```mermaid
+erDiagram
+    Customers ||--o{ Orders : places
+    Orders ||--o{ OrderItems : contains
+    Books ||--o{ OrderItems : "appears in"
+```
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `Entities/` | Book, Customer, Order and OrderItem classes |
+| `Repositories/` | Data access with Dapper (repository pattern) |
+| `TableManager.cs` | Creates the database and tables |
+| `DataInserter.cs` | Inserts the sample data |
+| `FormHome.cs`, `FormInsertBook.cs` | Main window and the add/edit window |
+
+## Getting started
+
+Requires Windows, the .NET 8 SDK (or Visual Studio 2022) and SQL Server Express.
+
+```powershell
+dotnet run --project PDA_APT_Project
+```
+
+The app connects to `.\SQLEXPRESS` with Windows authentication by default. To use another server:
+
+```powershell
+$env:BOOKSTORE_DB = "Data Source=SERVER;Initial Catalog=DB_1;Integrated Security=True;Encrypt=False"
+```

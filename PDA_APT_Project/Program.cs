@@ -1,4 +1,4 @@
-namespace PDA_APT_Project
+﻿namespace PDA_APT_Project
 {
     internal static class Program
     {
@@ -11,7 +11,14 @@ namespace PDA_APT_Project
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new FormHome());
+            try
+            {
+                Application.Run(new FormHome());
+            }
+            catch (System.Data.SqlClient.SqlException ex)
+            {
+                MessageBox.Show("Database error: " + ex.Message, "Bookstore Management System");
+            }
         }
     }
 }

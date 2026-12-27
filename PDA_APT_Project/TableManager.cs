@@ -12,12 +12,26 @@ namespace PDA_APT_Project
             this.connection = connection;
         }
 
+        public static void EnsureDatabaseExists(string dsn)
+        {
+            var builder = new SqlConnectionStringBuilder(dsn);
+            string database = builder.InitialCatalog;
+            builder.InitialCatalog = "master";
+
+            using (var master = new SqlConnection(builder.ConnectionString))
+            using (var cmd = new SqlCommand("IF DB_ID(@name) IS NULL BEGIN DECLARE @sql NVARCHAR(300) = N'CREATE DATABASE ' + QUOTENAME(@name); EXEC(@sql); END", master))
+            {
+                cmd.Parameters.AddWithValue("@name", database);
+                master.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public void CreateBooksTable()
         {
-            string commandText = @"CREATE TABLE [dbo].[Books] 
+            string commandText = @"IF OBJECT_ID('dbo.Books') IS NULL CREATE TABLE [dbo].[Books] 
             (
                 [ID] INT NOT NULL PRIMARY KEY IDENTITY,
-                [Title] NVARCHAR(50) NULL,
                 [BookName] NVARCHAR(50) NULL,
                 [Author] NVARCHAR(50) NULL,
                 [Price] NVARCHAR(50) NULL,
@@ -33,7 +47,7 @@ namespace PDA_APT_Project
 
         public void CreateCustomersTable()
         {
-            string commandText = @"CREATE TABLE [dbo].[Customers]
+            string commandText = @"IF OBJECT_ID('dbo.Customers') IS NULL CREATE TABLE [dbo].[Customers]
             (
                 [ID] INT NOT NULL PRIMARY KEY IDENTITY,
                 [Name] NVARCHAR(50) NULL,
@@ -49,7 +63,7 @@ namespace PDA_APT_Project
 
         public void CreateOrdersTable()
         {
-            string commandText = @"CREATE TABLE [dbo].[Orders]
+            string commandText = @"IF OBJECT_ID('dbo.Orders') IS NULL CREATE TABLE [dbo].[Orders]
             (
                 [ID] INT NOT NULL PRIMARY KEY IDENTITY,
                 [CustomerId] INT NOT NULL,
@@ -65,7 +79,7 @@ namespace PDA_APT_Project
 
         public void CreateOrderItemsTable()
         {
-            string commandText = @"CREATE TABLE DB_1.dbo.[OrderItems]
+            string commandText = @"IF OBJECT_ID('dbo.OrderItems') IS NULL CREATE TABLE [dbo].[OrderItems]
             (
                 [ID] INT NOT NULL PRIMARY KEY IDENTITY,
                 [OrderId] INT NOT NULL,

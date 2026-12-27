@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -22,13 +22,9 @@ namespace PDA_APT_Project
         public FormHome()
         {
             InitializeComponent();
+            TableManager.EnsureDatabaseExists(BaseRepository.DSN);
             _connection = new SqlConnection(BaseRepository.DSN);
             _connection.Open();
-            if (_connection.State != System.Data.ConnectionState.Open)
-            {
-                MessageBox.Show("Connection failed");
-                return;
-            }
             label1.Text = _connection.State.ToString();
 
             BookRepository = new BookRepository(_connection);
@@ -36,6 +32,8 @@ namespace PDA_APT_Project
 
             tableManager = new TableManager(_connection);
             dataInserter = new DataInserter(_connection);
+
+            createDatabase();
         }
 
         void createDatabase()
@@ -43,6 +41,7 @@ namespace PDA_APT_Project
             tableManager.CreateBooksTable();
             tableManager.CreateCustomersTable();
             tableManager.CreateOrdersTable();
+            tableManager.CreateOrderItemsTable();
             //tableManager.CreateDeliveriesTable();
         }
 
@@ -91,8 +90,15 @@ namespace PDA_APT_Project
 
         private void onEditBookCellClick(object sender, EventArgs e)
         {
-            // Implement edit functionality here
-            MessageBox.Show(((ToolStripMenuItem)sender).Tag.ToString());
+            if (dataGridView1.CurrentRow?.DataBoundItem is Book book)
+            {
+                new FormInsertBook(BookRepository, book).ShowDialog();
+                dataGridView1.DataSource = BookRepository.SelectAll();
+            }
+            else
+            {
+                MessageBox.Show("Please select a book to edit.");
+            }
         }
 
         private void onDeleteBookCellClick(object sender, EventArgs e)
@@ -121,7 +127,7 @@ namespace PDA_APT_Project
         private void dataGridView1_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
             // Check if the right mouse button is clicked
-            if (e.Button == MouseButtons.Right)
+            if (e.Button == MouseButtons.Right && e.RowIndex >= 0 && e.ColumnIndex >= 0)
             {
                 // Select the row that was clicked
                 dataGridView1.CurrentCell = dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex];

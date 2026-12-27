@@ -119,7 +119,7 @@
             Controls.Add(books);
             Controls.Add(InsertData);
             Name = "FormHome";
-            Text = "Form1";
+            Text = "Bookstore Management System";
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ResumeLayout(false);
             PerformLayout();

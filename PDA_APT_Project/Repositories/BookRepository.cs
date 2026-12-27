@@ -27,6 +27,11 @@ namespace PDA_APT_Project.Repositories
             _connection.Query("INSERT INTO Books (BookName, Author, Price, PageNumber) VALUES (@BookName, @Author, @Price, @PageNumber)", book);
         }
 
+        public void Update(Book book)
+        {
+            _connection.Execute("UPDATE Books SET BookName = @BookName, Author = @Author, Price = @Price, PageNumber = @PageNumber WHERE ID = @Id", book);
+        }
+
         public void Delete(int id)
         {
             _connection.Query("DELETE FROM Books WHERE ID = @id", new { id});

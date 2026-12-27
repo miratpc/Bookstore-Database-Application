@@ -16,10 +16,23 @@ namespace PDA_APT_Project
     {
         public BookRepository BookRepository;
 
-        public FormInsertBook(BookRepository bookRepository)
+        private readonly Book? _editing;
+
+        // Pass an existing book to edit it; leave it out to add a new one
+        public FormInsertBook(BookRepository bookRepository, Book? editing = null)
         {
             InitializeComponent();
             BookRepository = bookRepository;
+            _editing = editing;
+
+            Text = editing == null ? "Add Book" : "Edit Book";
+            if (editing != null)
+            {
+                bookNameInput.Text = editing.BookName;
+                authorInput.Text = editing.Author;
+                priceInput.Text = editing.Price;
+                pageNumberInput.Text = editing.PageNumber.ToString();
+            }
         }
 
         private void save_Click(object sender, EventArgs e)
@@ -36,21 +49,32 @@ namespace PDA_APT_Project
             {
                 MessageBox.Show("Price cannot be empty");
                 return;
-            } else if (pageNumberInput.Text == "")
+            }
+
+            if (!int.TryParse(pageNumberInput.Text, out int pageNumber) || pageNumber <= 0)
             {
-                MessageBox.Show("Page number cannot be 0");
+                MessageBox.Show("Page number must be a positive number");
                 return;
             }
 
             Book book = new Book
             {
+                Id = _editing?.Id ?? 0,
                 BookName = bookNameInput.Text,
                 Author = authorInput.Text,
                 Price = priceInput.Text,
-                PageNumber = Convert.ToInt32(pageNumberInput.Text)
+                PageNumber = pageNumber
             };
-            BookRepository.Insert(book);
-            MessageBox.Show("Book added successfully");
+            if (_editing == null)
+            {
+                BookRepository.Insert(book);
+                MessageBox.Show("Book added successfully");
+            }
+            else
+            {
+                BookRepository.Update(book);
+                MessageBox.Show("Book updated successfully");
+            }
             this.Close();
 
         }

@@ -37,7 +37,6 @@
             priceInput = new TextBox();
             pageNumberInput = new TextBox();
             save = new Button();
-            comboBox1 = new ComboBox();
             SuspendLayout();
             // 
             // bookNameInput
@@ -114,20 +113,11 @@
             save.UseVisualStyleBackColor = true;
             save.Click += save_Click;
             // 
-            // comboBox1
-            // 
-            comboBox1.FormattingEnabled = true;
-            comboBox1.Location = new Point(30, 233);
-            comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(219, 23);
-            comboBox1.TabIndex = 9;
-            // 
             // FormInsertBook
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(349, 353);
-            Controls.Add(comboBox1);
             Controls.Add(save);
             Controls.Add(pageNumberInput);
             Controls.Add(priceInput);
@@ -154,6 +144,5 @@
         private TextBox priceInput;
         private TextBox pageNumberInput;
         private Button save;
-        private ComboBox comboBox1;
     }
 }
